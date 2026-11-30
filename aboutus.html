@@ -8,19 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-  <!-- Apply the saved theme before the page is drawn (no light flash when switching pages in dark mode) -->
   <script>
     (function () {
       try {
         var demo = /[?&]demo=1/.test(location.search) || sessionStorage.getItem("pg_demo") === "1";
         var t = demo ? sessionStorage.getItem("pg_demo_theme") : localStorage.getItem("pg_theme_last");
         if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-        if (t === "dark") document.documentElement.style.background = "#0f172a";   // dark from the very first frame
+        if (t === "dark") document.documentElement.style.background = "#0f172a";
       } catch (e) {}
     })();
   </script>
 
-  <!-- PYRAMID LINEUP: Marc sa taas (gitna), ang tatlo sa baba niya -->
   <style>
     .lineup .lineup-track { display: flex; flex-direction: column; align-items: stretch; gap: 14px; height: auto; }
     .lineup .lineup-row { display: flex; gap: 14px; height: clamp(250px, 40vh, 360px); }
@@ -28,20 +26,17 @@
     .lineup .lineup-row.lead .member-item { flex: 0 1 300px; }
     .lineup .lineup-row.team { width: 100%; max-width: 900px; margin: 0 auto; }
 
-    /* Desktop: lumalapad nang kaunti si Marc kapag naka-hover */
     @media (min-width: 901px) and (hover: hover) {
       .lineup .lineup-row.lead .member-item:hover,
       .lineup .lineup-row.lead .member-item:has(.member:focus-visible) { flex: 0 1 400px; }
     }
 
-    /* Phone / touch: si Marc sa taas, tatlong card sa baba */
     @media (max-width: 900px), (hover: none) {
       .lineup .lineup-track { gap: 12px; }
       .lineup .lineup-row { height: auto; gap: 12px; }
       .lineup .lineup-row.lead .member-item { flex: none; width: min(56%, 240px); }
       .lineup .lineup-row.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
     }
-    /* Phone: isang column, pare-pareho ang laki ng apat na card, i-scroll pababa gaya ng dashboard */
     @media (max-width: 640px) {
       .lineup .lineup-track,
       .lineup .lineup-row.team { display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -53,12 +48,10 @@
       .lineup .member-tag strong { font-size: 18px; line-height: 1.2; }
       .lineup .member-item .member-tag small { font-size: 13px; }
 
-      /* Malayo ang kuha ng ibang litrato: i-zoom (--zoom sa img) para kasing laki ng mukha ni Marc */
       .lineup .member img { transform: scale(var(--zoom, 1)); transform-origin: 50% var(--zoom-y, 30%); }
       .lineup .member-item:hover .member img,
       .lineup .member-item:has(.member:focus-visible) .member img { transform: scale(calc(var(--zoom, 1) * 1.08)); }
 
-      /* Pumapasok nang dahan-dahan ang bawat card habang nag-i-scroll (aboutus.js) */
       .lineup.reveal .member-item { opacity: 0; transform: translateY(28px) scale(.97); }
       .lineup.reveal .member-item.in {
         opacity: 1; transform: none;
@@ -101,14 +94,11 @@
       </span>
     </section>
 
-    <!-- LINEUP: Marc sa taas, ang tatlo sa baba. Kopyahin ang isang .member-item para magdagdag ng member -->
     <section class="lineup" aria-label="Team members">
       <div class="lineup-track" id="lineup">
 
-        <!-- TAAS: TECH LEAD -->
         <div class="lineup-row lead">
 
-          <!-- 1. MARC -->
           <div class="member-item">
             <button type="button" class="member" data-name="Marc Angelo" data-role="Project Lead">
               <img src="assets/gelo.png" alt="Marc Angelo Rae Enverzo">
@@ -132,10 +122,8 @@
 
         </div>
 
-        <!-- BABA: ANG TATLO -->
         <div class="lineup-row team">
 
-          <!-- 2. GERALD -->
           <div class="member-item">
             <button type="button" class="member" data-name="John Gerald" data-role="Software &amp; Paper">
               <img style="--zoom: 1.4; --zoom-y: 30%" src="assets/gerald.png" alt="John Gerald Gendrano">
@@ -156,7 +144,6 @@
             </div>
           </div>
 
-          <!-- 3. CHRISTIAN -->
           <div class="member-item">
             <button type="button" class="member" data-name="Christian" data-role="Software &amp; Paper">
               <img style="--zoom: 1.45; --zoom-y: 30%" src="assets/christian.png" alt="Christian Giocado">
@@ -177,7 +164,6 @@
             </div>
           </div>
 
-          <!-- 4. JAKE -->
           <div class="member-item">
             <button type="button" class="member" data-name="Jake" data-role="Paper">
               <img style="--zoom: 1.35; --zoom-y: 28%" src="assets/jake.png" alt="Jake Tan">
@@ -206,7 +192,6 @@
 
   <footer class="about-foot">&copy; 2026 PostureGuard &mdash; Computer Engineering project</footer>
 
-  <!-- NOTE / POPUP -->
   <dialog class="note" id="note" aria-labelledby="noteTitle">
     <div class="note-card">
       <button class="note-close" id="noteClose" type="button" aria-label="Close note"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
