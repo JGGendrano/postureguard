@@ -26,7 +26,7 @@
       <img class="brand-logo" src="assets/logo-mark.png" alt="">
       <div>
         <h1>PostureGuard</h1>
-        <p class="sub">Device <strong id="deviceLabel">pg-001</strong></p>
+        <p class="sub">Device <strong id="deviceLabel">pg-001</strong> &middot; <button class="link" id="deviceBtn" type="button">Change</button></p>
       </div>
     </div>
     <div class="top-actions">
@@ -171,6 +171,33 @@
         </div>
       </form>
     </section>
+
+    <!-- History (per account / per device) -->
+    <section class="card full" id="historyCard">
+      <div class="card-head">
+        <h2>Your history</h2>
+        <span class="legend">Device <strong id="historyDevice">none</strong> &middot; last 7 days</span>
+      </div>
+      <div id="historyContent">
+        <div class="history-chart"><canvas id="historyChart"></canvas></div>
+        <div class="table-scroll">
+          <table class="history">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Good posture</th>
+                <th>Slouches</th>
+                <th>Alerts</th>
+                <th>Avg response</th>
+                <th>Breaks</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="hint center" id="historyEmpty" hidden></p>
+    </section>
   </main>
 
   <footer class="foot" id="footNote"></footer>
@@ -191,5 +218,6 @@
   <script src="assets/js/firebase-config.js"></script>
   <script type="module" src="assets/js/dashboard.js"></script>
   <script type="module" src="assets/js/menu.js"></script>
+  <script type="module" src="assets/js/history.js"></script>
 </body>
 </html>

@@ -929,3 +929,25 @@ html[data-theme="dark"] .tour-dots i {
 html[data-theme="dark"] .tour-dots i.on {
   background: #38bdf8;
 }
+
+/* =========================================================
+   HISTORY CARD (dashboard.html)
+   ========================================================= */
+.card.full { grid-column: 1 / -1; }
+.sub .link { font-size: 13px; }
+
+.history-chart { position: relative; height: 240px; }
+.table-scroll { overflow-x: auto; margin-top: 16px; }
+.history { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.history th {
+  text-align: left; font-size: 12px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.history td { padding: 11px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.history tr:last-child td { border-bottom: 0; }
+.history td:first-child { font-weight: 600; }
+
+@media (max-width: 640px) {
+  .history-chart { height: 200px; }
+}
