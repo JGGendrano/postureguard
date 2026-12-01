@@ -59,6 +59,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <div class="top-menu" id="topMenu">
+        <a class="btn ghost small weekly-link" id="weeklyMenuLink" href="history.html">Weekly log</a>
         <a class="btn ghost small" id="aboutLink" href="aboutus.html">About us</a>
         <div class="user-menu">
           <span class="user-email" id="userEmail"></span>
@@ -176,7 +177,10 @@
     <section class="card full" id="historyCard">
       <div class="card-head">
         <h2>Your history</h2>
-        <span class="legend">Device <strong id="historyDevice">none</strong> &middot; last 7 days</span>
+        <div class="history-head-right">
+          <span class="legend">Device <strong id="historyDevice">none</strong> &middot; last 7 days</span>
+          <a class="btn ghost small weekly-link" id="weeklyLink" href="history.html">Open weekly log &rarr;</a>
+        </div>
       </div>
       <div id="historyContent">
         <div class="history-chart"><canvas id="historyChart"></canvas></div>

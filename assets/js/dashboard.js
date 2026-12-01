@@ -26,6 +26,7 @@ const DEFAULT_SETTINGS = {
 
 import { startTutorial, DASHBOARD_TOUR } from "./tutorial.js";
 import { initTheme } from "./theme.js";
+import { fmtTime, clock, eventText, isAlert } from "./history-data.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.3.0/";
 const params = new URLSearchParams(location.search);
@@ -205,12 +206,7 @@ function demoSource() {
 
 /* ---------------- Rendering ---------------- */
 
-const fmtTime = (sec) => {
-  sec = Math.max(0, Math.floor(sec || 0));
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
-};
-const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// fmtTime, clock and the event wording live in history-data.js (shared with the weekly log)
 
 /* ---------------- User state (icon + headline) ---------------- */
 
@@ -344,17 +340,6 @@ function renderToday(t) {
   if (t && t.wornSeconds > 0) $("goodPct").textContent = Math.round((t.goodSeconds / t.wornSeconds) * 100) + "%";
 }
 
-const EVENT_TEXT = {
-  bad_start: () => ["Slouching detected", "warn"],
-  alert: (e) => [`Posture alert, level ${e.level}`, "bad"],
-  corrected: (e) => [`Posture corrected after ${fmtTime(e.responseSec)}`, "good"],
-  sit_reminder: () => ["Sitting limit reached, stand up reminder", "bad"],
-  break: () => ["Break taken, sitting timer reset", "good"],
-  calibrated: () => ["Posture calibrated", "info"],
-  stood_up: () => ["Stood up", "info"],
-  sat_down: () => ["Sat down", "info"],
-  snooze: () => ["Alerts snoozed", "info"]
-};
 
 function renderEvents(list) {
   state.events = list || [];
@@ -362,7 +347,7 @@ function renderEvents(list) {
   const items = state.events.slice().reverse().slice(0, 30);
   log.innerHTML = items.length ? "" : '<li class="empty">No events yet.</li>';
   for (const e of items) {
-    const [text, tone] = (EVENT_TEXT[e.type] || (() => [e.type, "info"]))(e);
+    const [text, tone] = eventText(e);
     const li = document.createElement("li");
     li.className = tone;
     li.innerHTML = `<span class="ev-dot"></span><span class="ev-text"></span><time></time>`;
@@ -371,8 +356,7 @@ function renderEvents(list) {
     log.appendChild(li);
   }
 
-  const alerts = state.events.filter((e) => e.type === "alert" && e.level === 1 || e.type === "sit_reminder");
-  $("alertCount").textContent = alerts.length;
+  $("alertCount").textContent = state.events.filter(isAlert).length;
   $("breakCount").textContent = state.events.filter((e) => e.type === "break").length;
 }
 

@@ -7,9 +7,13 @@
 // Reads (all under devices/{id}):
 //   events   last 1000 events, grouped per day (slouches, alerts, breaks, avg response)
 //   today    { goodSeconds, wornSeconds }          -> today's "Good posture"
-//   history  optional { "YYYY-MM-DD": { goodSeconds, wornSeconds } } written by the device
+//   history  { "YYYY-MM-DD": { goodSeconds, wornSeconds } }: daily snapshots of "today",
+//            saved by this page (see saveDaySnapshot) and/or by the device
+//
+// The full week-by-week view is history.html (weekly.js).
 
 import { auth, db } from "./firebase.js";
+import { fmtTime, dayKey, summarizeEvents, dayTotals, goodPct, saveDaySnapshot } from "./history-data.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import { ref, get, set, onValue, query, limitToLast }
   from "https://www.gstatic.com/firebasejs/13.3.0/firebase-database.js";
@@ -22,23 +26,13 @@ const isDemo = /[?&]demo=1/.test(location.search) || (() => {
 })();
 
 const HISTORY_DAYS = 7;
+const SNAPSHOT_EVERY_MS = 60 * 1000;   // save today's totals to history/{day} at most once a minute
 const state = { events: [], daily: {}, today: null };
 let deviceId = clean(params.get("device"));   // walang default: dapat naka-link ang account
 let chart = null;
 let redrawTimer = null;
 
 /* ---------------- Helpers ---------------- */
-
-const fmtTime = (sec) => {
-  sec = Math.max(0, Math.floor(sec || 0));
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
-};
-
-const dayKey = (ms) => {
-  const d = new Date(ms);
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-};
 
 function showNote(text) {
   const note = $("historyEmpty");
@@ -56,18 +50,14 @@ function buildHistory() {
   const days = [];
   for (let i = HISTORY_DAYS - 1; i >= 0; i--) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    days.push({ key: dayKey(date.getTime()), date, slouches: 0, alerts: 0, breaks: 0, responses: [] });
+    days.push({ key: dayKey(date), date, list: [] });
   }
   const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
   for (const e of state.events) {
     const day = byKey[dayKey(e.at)];
-    if (!day) continue;
-    if (e.type === "bad_start") day.slouches++;
-    else if ((e.type === "alert" && e.level === 1) || e.type === "sit_reminder") day.alerts++;
-    else if (e.type === "break") day.breaks++;
-    else if (e.type === "corrected" && e.responseSec != null) day.responses.push(e.responseSec);
+    if (day) day.list.push(e);
   }
-  return days;
+  return days.map((d) => ({ ...d, ...summarizeEvents(d.list) }));
 }
 
 function render() {
@@ -78,10 +68,10 @@ function render() {
 
   body.innerHTML = "";
   for (const d of days.slice().reverse()) {
-    // Good posture %: from devices/{id}/history if the device writes it, else today's live total
-    const g = state.daily[d.key] || (d.key === todayKey ? state.today : null);
-    const good = g && g.wornSeconds > 0 ? Math.round((g.goodSeconds / g.wornSeconds) * 100) + "%" : "–";
-    const avg = d.responses.length ? fmtTime(d.responses.reduce((a, v) => a + v, 0) / d.responses.length) : "–";
+    // Good posture %: the day's saved snapshot (devices/{id}/history), or today's live total
+    const pct = goodPct(dayTotals(d.key, state.daily, state.today));
+    const good = pct == null ? "–" : pct + "%";
+    const avg = d.avgResponse == null ? "–" : fmtTime(d.avgResponse);
     const label = d.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
       + (d.key === todayKey ? " (today)" : "");
 
@@ -157,13 +147,22 @@ function initChart() {
 
 /* ---------------- Start ---------------- */
 
+// "Weekly log" links open history.html for the same device
+function setWeeklyLinks() {
+  const q = new URLSearchParams();
+  if (deviceId) q.set("device", deviceId);
+  const href = "history.html" + (q.toString() ? "?" + q.toString() : "");
+  document.querySelectorAll(".weekly-link").forEach((a) => { a.href = href; });
+}
+
 (async function start() {
   if (!$("historyCard")) return;
+  setWeeklyLinks();
 
   if (isDemo) {
     const btn = $("deviceBtn");
     if (btn) btn.hidden = true;
-    showNote("History isn't available in demo mode.");
+    showNote("The demo has no saved history here. Open the weekly log to see sample weeks.");
     return;
   }
   if (!db) {
@@ -227,6 +226,14 @@ function initChart() {
     render();
   });
   onValue(path("history"), (s) => { state.daily = s.val() || {}; render(); });
-  onValue(path("today"), (s) => { state.today = s.val(); scheduleRender(); });
+  let lastSnapshot = 0;
+  onValue(path("today"), (s) => {
+    state.today = s.val();
+    scheduleRender();
+    // Keep a copy of today's totals so the weekly log still has them tomorrow
+    if (Date.now() - lastSnapshot < SNAPSHOT_EVERY_MS) return;
+    lastSnapshot = Date.now();
+    saveDaySnapshot(db, deviceId, state.today).catch((err) => console.warn("Couldn't save today's history", err));
+  });
   render();
 })();

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly History Log | PostureGuard</title>
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Apply the saved theme before the page is drawn (no light flash when switching pages in dark mode) -->
+  <script>
+    (function () {
+      try {
+        var demo = /[?&]demo=1/.test(location.search) || sessionStorage.getItem("pg_demo") === "1";
+        var t = demo ? sessionStorage.getItem("pg_demo_theme") : localStorage.getItem("pg_theme_last");
+        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+        if (t === "dark") document.documentElement.style.background = "#0f172a";
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="history-page page-bg is-loading">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo-mark.png" alt="">
+      <div>
+        <h1>PostureGuard</h1>
+        <p class="sub">Weekly log &middot; Device <strong id="deviceLabel">–</strong></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn ghost small" id="backLink" href="dashboard.html">&larr; Dashboard</a>
+      <div class="user-menu">
+        <span class="user-email" id="userEmail"></span>
+        <button class="btn ghost small" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- Shown instead of the log when there is no device or the data can't load -->
+    <section class="card full" id="pageNote" hidden>
+      <p class="hint center" id="pageNoteText"></p>
+    </section>
+
+    <!-- Week picker + week summary -->
+    <section class="card full log-part" id="weekCard">
+      <div class="card-head">
+        <h2>Weekly history log</h2>
+        <div class="week-nav">
+          <button class="icon-btn" id="prevWeek" type="button" aria-label="Previous week">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <span class="week-label" id="weekLabel" aria-live="polite">–</span>
+          <button class="icon-btn" id="nextWeek" type="button" aria-label="Next week">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn ghost small" id="thisWeek" type="button">This week</button>
+          <label class="jump">
+            <span>Go to</span>
+            <input type="date" id="jumpDate" aria-label="Go to a date">
+          </label>
+        </div>
+      </div>
+      <div class="week-stats">
+        <div class="stat"><span class="stat-value" id="wkGood">–</span><span class="stat-label">Good posture</span><span class="delta" id="wkGoodDelta"></span></div>
+        <div class="stat"><span class="stat-value" id="wkWorn">–</span><span class="stat-label">Time worn</span><span class="delta" id="wkWornDelta"></span></div>
+        <div class="stat"><span class="stat-value" id="wkSlouches">–</span><span class="stat-label">Slouches</span><span class="delta" id="wkSlouchesDelta"></span></div>
+        <div class="stat"><span class="stat-value" id="wkAlerts">–</span><span class="stat-label">Alerts</span><span class="delta" id="wkAlertsDelta"></span></div>
+        <div class="stat"><span class="stat-value" id="wkBreaks">–</span><span class="stat-label">Breaks</span><span class="delta" id="wkBreaksDelta"></span></div>
+        <div class="stat"><span class="stat-value" id="wkResponse">–</span><span class="stat-label">Avg response</span><span class="delta" id="wkResponseDelta"></span></div>
+      </div>
+      <p class="hint" id="weekNote"></p>
+    </section>
+
+    <!-- Chart -->
+    <section class="card full log-part" id="weekChartCard">
+      <div class="card-head">
+        <h2>Good posture and slouches</h2>
+      </div>
+      <div class="history-chart"><canvas id="weekChart"></canvas></div>
+    </section>
+
+    <!-- Day picker -->
+    <section class="card full log-part" id="daysCard">
+      <div class="card-head">
+        <h2>Day by day</h2>
+        <span class="legend">Pick a day to see its full log</span>
+      </div>
+      <div class="day-strip" id="dayStrip"></div>
+    </section>
+
+    <!-- Selected day -->
+    <section class="card log-part" id="dayCard">
+      <div class="card-head">
+        <h2 id="dayTitle">Day</h2>
+        <span class="pill neutral" id="dayVerdict">–</span>
+      </div>
+      <div class="stats day-stats">
+        <div class="stat"><span class="stat-value" id="dGood">–</span><span class="stat-label">Good posture</span></div>
+        <div class="stat"><span class="stat-value" id="dWorn">–</span><span class="stat-label">Time worn</span></div>
+        <div class="stat"><span class="stat-value" id="dSlouches">–</span><span class="stat-label">Slouches</span></div>
+        <div class="stat"><span class="stat-value" id="dAlerts">–</span><span class="stat-label">Alerts</span></div>
+        <div class="stat"><span class="stat-value" id="dBreaks">–</span><span class="stat-label">Breaks</span></div>
+        <div class="stat"><span class="stat-value" id="dResponse">–</span><span class="stat-label">Avg response</span></div>
+        <div class="stat"><span class="stat-value" id="dLevel">–</span><span class="stat-label">Strongest alert</span></div>
+      </div>
+      <p class="hint" id="dayNote"></p>
+    </section>
+
+    <section class="card wide log-part" id="dayLogCard">
+      <div class="card-head">
+        <h2>Activity log</h2>
+        <span class="legend" id="dayLogCount"></span>
+      </div>
+      <ul class="log" id="dayLog">
+        <li class="empty">Loading…</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot" id="footNote"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/js/transitions.js"></script>
+  <script src="assets/js/firebase-config.js"></script>
+  <script type="module" src="assets/js/weekly.js"></script>
+</body>
+</html>

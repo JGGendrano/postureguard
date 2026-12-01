@@ -951,3 +951,92 @@ html[data-theme="dark"] .tour-dots i.on {
 @media (max-width: 640px) {
   .history-chart { height: 200px; }
 }
+/* Dashboard history card: "Open weekly log" button beside the legend */
+.history-head-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+
+/* =========================================================
+   WEEKLY HISTORY LOG (history.html)
+   ========================================================= */
+
+/* Week picker */
+.week-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.week-nav .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+.week-label { font-weight: 700; font-size: 15px; min-width: 170px; text-align: center; font-variant-numeric: tabular-nums; }
+.jump { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.jump input {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 6px 8px;
+}
+.jump input:focus { outline: none; border-color: var(--accent); }
+
+/* Week summary */
+.week-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.week-stats .stat-value { font-size: 26px; }
+.delta { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 1.2em; }
+.delta.up { color: var(--good); }
+.delta.down { color: var(--bad); }
+
+/* Day picker: one button per day, colored by how the day went */
+.day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.day-btn {
+  --tone: var(--muted);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--bg);
+  border: 2px solid transparent; box-shadow: inset 4px 0 0 var(--tone);
+  transition: border-color .15s, transform .1s;
+}
+.day-btn:hover:not(:disabled) { border-color: var(--line); }
+.day-btn:active:not(:disabled) { transform: scale(.98); }
+.day-btn.is-selected { border-color: var(--accent); }
+.day-btn:disabled { cursor: default; opacity: .5; }
+.day-btn.tone-good { --tone: var(--good); }
+.day-btn.tone-warn { --tone: var(--warn); }
+.day-btn.tone-bad { --tone: var(--bad); }
+.day-btn.tone-none { --tone: var(--line); }
+.day-name { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.day-date { font-size: 13px; font-weight: 600; }
+.day-pct { font-size: 24px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.day-status { font-size: 12px; font-weight: 700; color: var(--tone); }
+.day-btn.tone-none .day-status { color: var(--muted); }
+.day-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
+
+/* Selected day */
+.day-stats .stat-value { font-size: 24px; }
+.day-stats .stat:first-child .stat-value { font-size: 32px; }
+#dayLogCard { display: flex; flex-direction: column; }
+#dayLog { max-height: 460px; }
+#dayLog time { min-width: 64px; }
+
+html[data-theme="dark"] .day-btn,
+html[data-theme="dark"] .jump input { background: #0f172a; border-color: #334155; }
+html[data-theme="dark"] .day-btn:not(.is-selected) { border-color: transparent; }
+html[data-theme="dark"] .day-btn.is-selected { border-color: var(--accent); }
+
+@media (max-width: 960px) {
+  .week-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .history-page #dayCard { grid-column: span 2; }
+  .day-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .day-stats .stat:first-child { grid-column: span 1; }
+  /* Tablets and phones: days wrap onto more rows (4 per row, 3 or 2 on phones) so all 7 stay visible */
+  .day-strip { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+  .day-sub { white-space: normal; overflow: visible; }
+}
+@media (max-width: 400px) {
+  .day-strip { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .day-pct { font-size: 22px; }
+}
+@media (max-width: 640px) {
+  .history-page .top-actions { flex: 1 1 100%; justify-content: flex-start; }
+  .history-page #dayCard { grid-column: auto; }
+  .week-nav { width: 100%; }
+  .week-label { flex: 1; min-width: 0; font-size: 14px; }
+  .jump { flex: 1 1 100%; }
+  .jump input { flex: 1; }
+  .week-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .week-stats .stat-value { font-size: 22px; }
+  .day-stats { grid-template-columns: 1fr 1fr; }
+  .day-stats .stat:first-child { grid-column: span 2; }
+  #dayLog { max-height: 360px; }
+}
