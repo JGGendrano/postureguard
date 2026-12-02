@@ -199,7 +199,11 @@ function demoSource() {
     onToday: (cb) => subs.today.push(cb),
     onSettings: (cb) => { subs.settings.push(cb); cb(settings); },
     onEvents: (cb) => { subs.events.push(cb); cb(events); },
-    saveSettings: async (v) => { settings = { ...settings, ...v }; emit("settings", settings); },
+    saveSettings: async (v) => {
+      settings = { ...settings, ...v }; emit("settings", settings);
+      s.sit = 0;                                              // new settings restart the sitting timer (same as the device)
+      if (s.type === "sitting") { s.level = 0; s.type = "none"; }
+    },
     calibrate: async () => { s.dev = 0; s.target = 3; push({ type: "calibrated" }); }
   };
 }
@@ -514,7 +518,7 @@ setInterval(updateConn, 2000);
     try {
       await src.saveSettings(v);
       document.activeElement.blur();
-      $("savedNote").textContent = "Saved. The device applies it on its next sync.";
+      $("savedNote").textContent = "Saved. The device applies it within a few seconds and restarts the sitting timer.";
     } catch (err) {
       $("savedNote").textContent = "Couldn't save: " + err.message;
     }

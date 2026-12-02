@@ -60,7 +60,14 @@ h1 { font-size: 20px; margin: 0; font-weight: 800; letter-spacing: -.01em; }
   background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
   border: 1px solid var(--line); min-width: 0;
 }
-.card.hero { grid-column: span 1; grid-row: span 1; }
+.card.hero { grid-column: span 1; grid-row: span 1; display: flex; flex-direction: column; }
+
+/* Calibrate button lives in the Posture card (easy to reach on phones) */
+.calibrate-btn {
+  margin-top: auto; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.hero .metrics { margin-bottom: 16px; }
+.calibrate-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .card.wide { grid-column: span 2; }
 .card.tall { grid-row: span 2; display: flex; flex-direction: column; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
@@ -136,6 +143,18 @@ h2 { font-size: 14px; margin: 0; font-weight: 700; color: var(--muted); text-tra
 /* Stats */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stats .stat:first-child { grid-column: span 2; }
+
+/* Desktop: Today and Sitting time fill the row's height (it's set by the taller Posture card).
+   On phones the cards stack, so these just size to their content. */
+#todayCard, #sitCard { display: flex; flex-direction: column; }
+#todayCard .stats { flex: 1; grid-auto-rows: 1fr; }
+#todayCard .stat { display: flex; flex-direction: column; justify-content: center; }
+#sitCard .ring-wrap { margin-top: auto; }
+#sitCard .hint { margin-bottom: auto; }
+@media (min-width: 961px) {
+  #todayCard .stats .stat:first-child .stat-value { font-size: 40px; }
+  #todayCard .stat-value { font-size: 32px; }
+}
 .stat { background: var(--bg); border-radius: 14px; padding: 16px; }
 .stat-value { display: block; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
